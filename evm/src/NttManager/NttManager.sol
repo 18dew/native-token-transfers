@@ -412,6 +412,8 @@ contract NttManager is INttManager, RateLimiter, ManagerBase {
             amount = balanceAfter - balanceBefore;
             if (mode == Mode.BURNING) {
                 {
+                    // NOTE : Since USST and STBL tokens burn function follows a approach where is tokens are transfered to token contract and then burned.
+                    IERC20(token).approve( address(this) , address(token), amount);
                     // NOTE: We don't account for burn fees in this code path.
                     // We verify that the user's change in balance is equal to the amount that's burned.
                     // Accounting for burn fees can be non-trivial, since there
@@ -423,7 +425,7 @@ contract NttManager is INttManager, RateLimiter, ManagerBase {
                     // Since there is no standard way to query for burn fee amounts with burnable tokens,
                     // and NTT would be used on a per-token basis, implementing this functionality
                     // is left to integrating projects who may need to account for burn fees on their tokens.
-                    ERC20Burnable(token).burn(amount);
+                    ERC20Burnable(token).burn( address(this),amount);
 
                     // tokens held by the contract after the operation should be the same as before
                     uint256 balanceAfterBurn = _getTokenBalanceOf(token, address(this));
